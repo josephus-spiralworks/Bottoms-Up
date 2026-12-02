@@ -1,0 +1,24 @@
+{
+  "rules": {
+    // 2048 leaderboards (another app in this Firebase project): grid_<size>_base_<prime>.
+    // Kept open exactly as before; that app writes them through the REST API without signing in.
+    "$key": {
+      ".read": "$key.beginsWith('grid_')",
+      ".write": "$key.beginsWith('grid_')"
+    },
+
+    // Bottoms Up live spectating. The host phone (anonymous Firebase Auth user) owns its room;
+    // anyone who has the random room code can read it. The room list itself can't be read.
+    "bottomsup_rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[A-Z0-9]{6,12}$/)",
+        ".write": "auth != null && $room.matches(/^[A-Z0-9]{6,12}$/) && (data.exists() ? data.child('host').val() === auth.uid : newData.child('host').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['host', 'state', 'updatedAt'])",
+        "host": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+        "state": { ".validate": "newData.isString() && newData.val().length < 20000" },
+        "updatedAt": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
