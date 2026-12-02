@@ -1,0 +1,95 @@
+==============================
+APP NAME (max 30 characters)
+==============================
+
+Bottoms Up: Drinking Games
+
+
+==============================
+SHORT DESCRIPTION (max 80 characters)
+==============================
+
+6 party drinking games in one: Truth or Dare, Never Have I Ever, Trivia & more!
+
+
+==============================
+FULL DESCRIPTION (max 4000 characters)
+==============================
+
+Bottoms Up is the party game that lives on one phone. Add your players, pick a game, choose how wild you want it, and pass the phone around. Over 3,400 cards across six games mean the fun never repeats on you.
+
+SIX GAMES IN ONE APP
+• Truth or Dare: spill a secret or do the dare
+• Never Have I Ever: guilty? Take a sip
+• Who's Most Likely To: point, judge, drink
+• Trivia Battle: wrong answer? Drink up
+• Spin the Bottle: the bottle picks your partner
+• Forbidden Words: describe the word without saying the obvious, against a 60-second timer
+• Plus Mix It Up: a different game every turn
+
+MADE FOR YOUR CROWD
+Pick who's playing: Friends, Couples, Coworkers, New Crowd, or the optional NSFW 18+ pack. Cards are matched to the group, so the office party and date night each get the right questions.
+
+CHOOSE THE HEAT
+• Mild: easy going
+• Spicy: things get personal
+• Chaotic: no mercy
+
+YOUR DRINK, YOUR RULES
+Tell the game what you're drinking: beer, wine, shots, cocktails, a mix, or non-alcoholic. Penalties adjust automatically, so it says "2 shots" when you're doing shots and "4 sips" when you're on beer. Shot penalties are capped so nobody gets wrecked by one card.
+
+FAIR PLAY, BUILT IN
+• Turn order is shuffled once at the start, then stays fixed
+• Passing has a price: drink more, and your next card comes back harder
+• Hit Pass or Done by accident? Just tap Undo
+• Cards don't repeat until you've seen the whole deck
+
+FRIENDS CAN WATCH LIVE
+Show the QR code and anyone in the room can follow the game on their own phone's browser. No app to install and no internet needed: just the same Wi-Fi or your phone's hotspot. Only the host's phone controls the game.
+
+KEEP SCORE
+A live scoreboard tracks drinks, completed dares and passes for every player, plus all-time stats across every game night.
+
+PLAYS OFFLINE
+Everything works without an internet connection. When you're online, the app quietly downloads fresh cards.
+
+• 2 to 16 players
+• No accounts, no sign-up
+• No ads
+
+PLEASE DRINK RESPONSIBLY
+Bottoms Up is for adults of legal drinking age only. Know your limits, pace yourselves, and never drink and drive. Any drink can always be swapped for water, and the non-alcoholic option keeps everyone in the game.
+
+
+==============================
+RELEASE NOTES (max 500 characters)
+==============================
+
+Welcome to Bottoms Up! Six party games, 3,400+ cards, drink-aware penalties, undo, live scoreboards, and a QR code so friends can watch along on their own phones.
+
+
+==============================
+PLAY CONSOLE SETUP NOTES (not for the listing)
+==============================
+
+App category: Game > Casual (or Game > Card)
+Tags: Party, Trivia, Casual, Multiplayer (local)
+Contains ads: No
+In-app purchases: No
+
+Target audience and content:
+• Target age group: 18 and over only. Do not select any under-18 group; this is a drinking game.
+• Content rating questionnaire (IARC): answer Yes to references to alcohol and to content that encourages the use of alcohol, and Yes to sexual innuendo/crude humor (the NSFW and Spicy cards). Expect an adult rating (for example PEGI 18 / ESRB Mature 17+).
+
+Advertising ID (Policy > App content > Advertising ID):
+• Yes, the app uses the Advertising ID. Firebase Analytics adds the AD_ID permission; it is used for analytics only, not ads.
+
+Data safety form (matches privacy-policy.txt):
+• Data collected: App activity (app interactions), App info and performance (crash logs, diagnostics), Device or other IDs (Firebase installation ID, app instance ID, Advertising ID).
+• Purpose: Analytics, app functionality (content updates, notifications), and crash diagnostics.
+• Data shared with third parties: No (Google Firebase acts as a service provider).
+• Encrypted in transit: Yes.
+• Users can request deletion: Yes, by email.
+• Player names and game stats stay on the device and are not collected.
+
+Privacy policy URL: host privacy-policy.txt on a public web page (for example GitHub Pages or Google Sites) and paste that link into the Play Console.

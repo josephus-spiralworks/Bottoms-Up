@@ -1,0 +1,5 @@
+{
+  "remoteconfig": {
+    "template": "remote-config/deploy.template.json"
+  }
+}

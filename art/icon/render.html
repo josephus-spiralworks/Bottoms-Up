@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Composes the adaptive icon layers into a flat PNG (legacy mipmaps / Play Store).
+     Usage: render.html?size=192&shape=square|round|full|preview -->
+<html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; background: transparent; }
+  .icon { position: relative; overflow: hidden; }
+  .icon img { position: absolute; }
+  .row { display: flex; gap: 40px; padding: 40px; background: #e9e9ef; align-items: center; }
+  .dark { background: #202124; }
+</style></head><body><script>
+  const q = new URLSearchParams(location.search);
+  const size = +(q.get('size') || 192);
+  const shape = q.get('shape') || 'square';
+
+  function icon(px, shape) {
+    // Show the 76/108 middle of the adaptive canvas (what launchers show), full bleed for Play Store.
+    const visible = shape === 'full' ? 108 : 76;
+    const scale = px / visible;
+    const off = -((108 - visible) / 2) * scale;
+    const d = document.createElement('div');
+    d.className = 'icon';
+    d.style.width = d.style.height = px + 'px';
+    d.style.borderRadius = shape === 'round' ? '50%' : shape === 'full' ? '0' : (px * 0.22) + 'px';
+    for (const f of ['icon_background.svg', 'icon_foreground.svg']) {
+      const i = document.createElement('img');
+      i.src = f;
+      i.style.width = i.style.height = (108 * scale) + 'px';
+      i.style.left = i.style.top = off + 'px';
+      d.appendChild(i);
+    }
+    return d;
+  }
+
+  if (shape === 'preview') {
+    for (const cls of ['row', 'row dark']) {
+      const r = document.createElement('div');
+      r.className = cls;
+      [192, 96, 48].forEach(s => r.appendChild(icon(s, 'round')));
+      [192, 96, 48].forEach(s => r.appendChild(icon(s, 'square')));
+      document.body.appendChild(r);
+    }
+  } else {
+    document.body.appendChild(icon(size, shape));
+  }
+</script></body></html>

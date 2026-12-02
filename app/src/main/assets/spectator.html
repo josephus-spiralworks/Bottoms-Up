@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14122B">
+<title>Bottoms Up · Live</title>
+<style>
+  :root { --bg:#14122B; --panel:#211E45; --text:#F4F3FF; --muted:#A9A6D1; --accent:#22C8FF; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+         font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         background-image:linear-gradient(90deg,rgba(34,120,255,.18),transparent 22%,transparent 78%,rgba(255,60,90,.18)); }
+  main { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+  header { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:14px; }
+  .live { display:inline-flex; align-items:center; gap:6px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#3BE37A; box-shadow:0 0 8px #3BE37A; }
+  .dot.off { background:#FF5F6D; box-shadow:none; }
+  .turn { margin:22px 0 10px; font-size:15px; color:var(--muted); }
+  .player { display:flex; align-items:center; gap:10px; font-size:32px; font-weight:800; }
+  .ring { width:22px; height:22px; border-radius:50%; border:4px solid; flex:none; }
+  .card { margin-top:16px; border-radius:24px; padding:22px; min-height:200px; position:relative;
+          box-shadow:0 12px 40px rgba(0,0,0,.35); }
+  .label { font-size:12px; font-weight:800; letter-spacing:.14em; opacity:.85; }
+  .text { font-size:24px; font-weight:700; line-height:1.3; margin-top:10px; }
+  .sips { margin-top:16px; font-size:14px; opacity:.9; }
+  .payback { display:inline-block; margin-top:10px; background:rgba(0,0,0,.25); padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+  .opts { display:grid; gap:8px; margin-top:16px; }
+  .opt { background:rgba(255,255,255,.18); padding:12px 14px; border-radius:14px; font-weight:600; }
+  .opt.right { background:#2BD47D; color:#06210F; }
+  .opt.wrong { background:#FF5F6D; }
+  .event { margin-top:14px; color:var(--muted); font-size:14px; min-height:18px; }
+  h2 { font-size:15px; color:var(--muted); font-weight:600; margin:28px 0 8px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td, th { padding:9px 6px; text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  tr + tr td { border-top:1px solid rgba(255,255,255,.07); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .name { display:flex; align-items:center; gap:8px; }
+  .name .ring { width:14px; height:14px; border-width:3px; }
+  .waiting { text-align:center; color:var(--muted); margin-top:30vh; font-size:18px; }
+  footer { margin-top:28px; color:var(--muted); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<main id="app"><p class="waiting">Connecting to the game…</p></main>
+<script>
+  const app = document.getElementById('app');
+  let failures = 0;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+  function render(s) {
+    if (!s.active) { app.innerHTML = '<p class="waiting">The game has ended. Thanks for playing! 🍻</p>'; return; }
+    const g = s.gradient || ['#5B5F97', '#9B5DE5'];
+    let body = '';
+    if (s.options && s.options.length) {
+      body = '<div class="opts">' + s.options.map((o, i) => {
+        let cls = 'opt';
+        if (s.correct != null && i === s.correct) cls += ' right';
+        else if (s.chosen != null && i === s.chosen) cls += ' wrong';
+        return `<div class="${cls}">${String.fromCharCode(65 + i)}. ${esc(o)}</div>`;
+      }).join('') + '</div>';
+    }
+    const rows = (s.players || []).map(p => `
+      <tr><td><span class="name"><span class="ring" style="border-color:${esc(p.color)}"></span>${esc(p.name)}</span></td>
+      <td class="n">${p.sips}</td><td class="n">${p.completed}</td><td class="n">${p.passes}</td></tr>`).join('');
+    app.innerHTML = `
+      <header><span class="live"><span class="dot ${failures ? 'off' : ''}"></span>${failures ? 'Reconnecting…' : 'Live'}</span>
+        <span>${esc(s.emoji)} ${esc(s.mode)} · Round ${s.round}</span></header>
+      <div class="turn">It's the turn of</div>
+      <div class="player"><span class="ring" style="border-color:${esc(s.playerColor)}"></span>${esc(s.player)}</div>
+      <div class="card" style="background:linear-gradient(135deg, ${esc(g[0])}, ${esc(g[1])})">
+        <div class="label">${esc(s.label)}</div>
+        <div class="text">${esc(s.text)}</div>
+        ${body}
+        ${s.payback ? '<div class="payback">🔥 Payback card: passed last time</div>' : ''}
+        ${s.amount ? `<div class="sips">${esc(s.drinkEmoji)} ${esc(s.amount)} · passing costs ${esc(s.passAmount)}</div>` : ''}
+      </div>
+      <div class="event">${esc(s.event || '')}</div>
+      <div class="turn">Up next: <b>${esc(s.next)}</b></div>
+      <h2>Scoreboard</h2>
+      <table><tr><th>Player</th><th class="n">${esc((s.drinkEmoji || "") + " " + (s.unit || "sips"))}</th><th class="n">Done</th><th class="n">Passes</th></tr>${rows}</table>
+      <footer>Only the host's phone controls the game. Drink responsibly.</footer>`;
+  }
+
+  let last = null;
+  async function poll() {
+    try {
+      const r = await fetch('/state', { cache: 'no-store' });
+      const s = await r.json();
+      const wasFailing = failures > 0;
+      failures = 0;
+      const key = JSON.stringify(s);
+      if (key !== last || wasFailing) { last = key; render(s); }
+    } catch (e) {
+      failures++;
+      if (last) render(JSON.parse(last));
+    }
+    setTimeout(poll, 1200);
+  }
+  poll();
+</script>
+</body>
+</html>

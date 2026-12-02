@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "721403255713",
+    "firebase_url": "https://android-2026-95248-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "android-2026-95248",
+    "storage_bucket": "android-2026-95248.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:721403255713:android:19cb2e582093665a9c49e0",
+        "android_client_info": {
+          "package_name": "com.mainsystem.bottomsup"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPGRc9PM5uePcoEpj-sTU4-Mt3b495A5A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:721403255713:android:179fb46a268e32139c49e0",
+        "android_client_info": {
+          "package_name": "com.mainsystem.twentyfourtyeight"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPGRc9PM5uePcoEpj-sTU4-Mt3b495A5A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
