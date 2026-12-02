@@ -22,6 +22,15 @@ import org.json.JSONObject
 
 enum class Screen { PLAYERS, MODES, GAME, SUMMARY }
 
+/** Spectator sharing: online through Firebase when possible, otherwise the phone serves the page on local Wi-Fi. */
+sealed interface ShareState {
+    data object Off : ShareState
+    data object Connecting : ShareState
+    data class Online(val url: String) : ShareState
+    data class Local(val url: String, val onlineFailed: Boolean) : ShareState
+    data object Unavailable : ShareState
+}
+
 /** Ring colors for players, in the order they're handed out. */
 val PlayerPalette = listOf(
     0xFFE84545, 0xFF22C8FF, 0xFFE8CF3A, 0xFF5B5BE8, 0xFF4BE05A, 0xFFFF8A3D,
@@ -65,7 +74,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var undoAvailable by mutableStateOf(false)
         private set
-    var spectatorUrl by mutableStateOf<String?>(null)
+    var share by mutableStateOf<ShareState>(ShareState.Off)
         private set
 
     fun confirmAge() {
@@ -180,7 +189,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             store.savedGame = saved
             savedGame = saved
         }
-        bu.spectator.stateJson = spectatorJson(state)
+        publish(spectatorJson(state))
     }
 
     fun endGame() {
@@ -191,7 +200,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         lifetime = store.lifetimeStats()
         history.clear()
         undoAvailable = false
-        bu.spectator.stateJson = spectatorJson(null)
+        publish(spectatorJson(null))
         screen = Screen.SUMMARY
     }
 
@@ -211,18 +220,52 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshLifetime() { lifetime = store.lifetimeStats() }
 
     // ---- Spectators ----
+    /** Opens sharing, online first. Keeps an already-open share as it is. */
     fun startSpectating() {
-        spectatorUrl = bu.spectator.start()
+        when (share) {
+            is ShareState.Online, is ShareState.Local, ShareState.Connecting -> return
+            else -> Unit
+        }
+        if (!bu.room.isConfigured) { startLocal(onlineFailed = false); return }
+        share = ShareState.Connecting
+        bu.room.start(spectatorJson(game)) { url ->
+            if (share != ShareState.Connecting) return@start // stopped or switched meanwhile
+            if (url != null) share = ShareState.Online(url) else startLocal(onlineFailed = true)
+        }
+    }
+
+    /** Switches to the phone's own Wi-Fi server (no internet needed, same network only). */
+    fun useLocalSharing() {
+        bu.room.stop()
+        startLocal(onlineFailed = false)
+    }
+
+    /** Back to online sharing after choosing local, or after online failed. */
+    fun retryOnlineSharing() {
+        bu.spectator.stop()
+        share = ShareState.Off
+        startSpectating()
+    }
+
+    private fun startLocal(onlineFailed: Boolean) {
+        val url = bu.spectator.start()
         bu.spectator.stateJson = spectatorJson(game)
+        share = if (url != null) ShareState.Local(url, onlineFailed) else ShareState.Unavailable
     }
 
     fun stopSpectating() {
+        bu.room.stop()
         bu.spectator.stop()
-        spectatorUrl = null
+        share = ShareState.Off
+    }
+
+    private fun publish(json: String) {
+        bu.spectator.stateJson = json
+        bu.room.push(json)
     }
 
     override fun onCleared() {
-        bu.spectator.stop()
+        stopSpectating()
     }
 
     private fun GameState.toSaved() = SavedGame(players, order, settings, turnIndex, stats, payback)

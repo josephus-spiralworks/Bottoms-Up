@@ -85,21 +85,60 @@
   }
 
   let last = null;
+  function show(s) {
+    const key = JSON.stringify(s);
+    if (key !== last) { last = key; render(s); }
+  }
+  function message(text) { last = null; app.innerHTML = `<p class="waiting">${esc(text)}</p>`; }
+
+  // Online mode (hosted on Firebase): ?r=ROOMCODE. Live updates stream from the Realtime Database
+  // over Server-Sent Events, so no SDK is needed.
+  const room = new URLSearchParams(location.search).get("r");
+  if (room) {
+    if (!/^[A-Z0-9]{6,12}$/.test(room)) message("That game link doesn't look right. Scan the QR code again.");
+    else connectOnline(room);
+  } else {
+    poll();
+  }
+
+  async function connectOnline(code) {
+    let db;
+    try {
+      db = (await (await fetch("/__/firebase/init.json")).json()).databaseURL;
+    } catch (e) {
+      message("Couldn't reach the game. Check your internet connection and reload.");
+      return;
+    }
+    const src = new EventSource(`${db}/bottomsup_rooms/${code}/state.json`);
+    const onData = (e) => {
+      const { path, data } = JSON.parse(e.data);
+      if (path !== "/") return;
+      if (failures) last = null;
+      failures = 0;
+      if (data == null) { message("This game isn't being shared any more. Ask the host for a new QR code."); return; }
+      try { show(JSON.parse(data)); } catch (err) { /* ignore a malformed update */ }
+    };
+    src.addEventListener("put", onData);
+    src.addEventListener("patch", onData);
+    src.addEventListener("cancel", () => { src.close(); message("This game isn't available. Ask the host for a new QR code."); });
+    src.onerror = () => { failures++; if (last) render(JSON.parse(last)); };  // EventSource reconnects by itself.
+  }
+
+  // Local mode (served by the host phone on the same Wi-Fi / hotspot): poll /state.
   async function poll() {
     try {
-      const r = await fetch('/state', { cache: 'no-store' });
+      const r = await fetch("/state", { cache: "no-store" });
       const s = await r.json();
       const wasFailing = failures > 0;
       failures = 0;
-      const key = JSON.stringify(s);
-      if (key !== last || wasFailing) { last = key; render(s); }
+      if (wasFailing) last = null;
+      show(s);
     } catch (e) {
       failures++;
       if (last) render(JSON.parse(last));
     }
     setTimeout(poll, 1200);
   }
-  poll();
 </script>
 </body>
 </html>

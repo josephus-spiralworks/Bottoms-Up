@@ -1,5 +1,6 @@
 package com.mainsystem.bottomsup.ui
 
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -32,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.mainsystem.bottomsup.data.LifetimeStats
 import com.mainsystem.bottomsup.game.GameState
 import com.mainsystem.bottomsup.game.PlayerStats
+import com.mainsystem.bottomsup.game.ShareState
 import com.mainsystem.bottomsup.spectator.QrCode
 
 data class StatRow(val name: String, val colorIndex: Int?, val stats: PlayerStats, val games: Int? = null, val shots: Int? = null)
@@ -147,39 +151,95 @@ fun LifetimeStatsSheet(lifetime: List<LifetimeStats>, onClear: () -> Unit, onDis
 }
 
 @Composable
-fun SpectatorDialog(url: String?, onRetry: () -> Unit, onStop: () -> Unit, onDismiss: () -> Unit) {
+fun SpectatorDialog(
+    share: ShareState,
+    onUseLocal: () -> Unit,
+    onRetryOnline: () -> Unit,
+    onStop: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val url = when (share) {
+        is ShareState.Online -> share.url
+        is ShareState.Local -> share.url
+        else -> null
+    }
     val qr = remember(url) { url?.let { QrCode.render(it) } }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = BU.Panel,
         title = { Text("Let others follow along") },
         text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                if (qr != null && url != null) {
-                    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.White).padding(10.dp)) {
-                        Image(qr, contentDescription = "QR code for $url", modifier = Modifier.size(220.dp), filterQuality = FilterQuality.None)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            ) {
+                when (share) {
+                    ShareState.Off, ShareState.Connecting -> {
+                        Spacer(Modifier.height(12.dp))
+                        CircularProgressIndicator(color = BU.Accent)
+                        Spacer(Modifier.height(14.dp))
+                        Text("Creating a live link…", color = BU.Muted)
                     }
-                    Spacer(Modifier.height(10.dp))
-                    Text(url, color = BU.Accent, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        "Friends scan this with their camera to watch the game live in their browser. No app or internet needed, " +
-                            "just the same Wi-Fi or this phone's hotspot. Only you control the game.",
-                        color = BU.Muted, fontSize = 13.sp, textAlign = TextAlign.Center,
-                    )
-                } else {
-                    Text("📶", fontSize = 40.sp)
-                    Text(
-                        "Connect to Wi-Fi or turn on this phone's hotspot, then try again. Others join the same network to follow the game.",
-                        color = BU.Muted, textAlign = TextAlign.Center,
-                    )
+                    ShareState.Unavailable -> {
+                        Text("📶", fontSize = 40.sp)
+                        Text(
+                            "Couldn't share the game. Connect to the internet, or to Wi-Fi or this phone's hotspot, then try again.",
+                            color = BU.Muted, textAlign = TextAlign.Center,
+                        )
+                    }
+                    is ShareState.Online, is ShareState.Local -> {
+                        if (share is ShareState.Local && share.onlineFailed) {
+                            Text(
+                                "No internet, so this phone is sharing over Wi-Fi instead.",
+                                color = Color(0xFFFFD23F), fontSize = 13.sp, textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                        }
+                        if (qr != null && url != null) {
+                            Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.White).padding(10.dp)) {
+                                Image(qr, contentDescription = "QR code for $url", modifier = Modifier.size(220.dp), filterQuality = FilterQuality.None)
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        if (share is ShareState.Online) {
+                            val code = url!!.substringAfter("?r=")
+                            Text("Game code", color = BU.Muted, fontSize = 12.sp)
+                            Text(code.chunked(4).joinToString(" "), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "Friends scan this with their camera to watch live in their browser, on any network. No app needed. Only you control the game.",
+                                color = BU.Muted, fontSize = 13.sp, textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            ConfirmText("Send link", {
+                                val send = Intent(Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(Intent.EXTRA_TEXT, "Watch our Bottoms Up game live: $url")
+                                context.startActivity(Intent.createChooser(send, "Send game link"))
+                            })
+                            ConfirmText("No internet? Share over Wi-Fi", onUseLocal, BU.Muted)
+                        } else {
+                            Text(url ?: "", color = BU.Accent, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "Friends join the same Wi-Fi or this phone's hotspot, then scan this to watch in their browser. " +
+                                    "If it won't load, the network may block devices from seeing each other: try online sharing instead.",
+                                color = BU.Muted, fontSize = 13.sp, textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            ConfirmText("Share online instead", onRetryOnline)
+                        }
+                    }
                 }
             }
         },
         confirmButton = {
-            if (url == null) ConfirmText("Try again", onRetry) else ConfirmText("Done", onDismiss)
+            if (share == ShareState.Unavailable) ConfirmText("Try again", onRetryOnline) else ConfirmText("Done", onDismiss)
         },
-        dismissButton = { if (url != null) ConfirmText("Stop sharing", onStop, BU.Bad) },
+        dismissButton = {
+            if (share != ShareState.Off) ConfirmText("Stop sharing", onStop, BU.Bad)
+        },
     )
 }
 

@@ -45,13 +45,13 @@ FAIR PLAY, BUILT IN
 • Cards don't repeat until you've seen the whole deck
 
 FRIENDS CAN WATCH LIVE
-Show the QR code and anyone in the room can follow the game on their own phone's browser. No app to install and no internet needed: just the same Wi-Fi or your phone's hotspot. Only the host's phone controls the game.
+Show the QR code (or send the link) and friends can follow the game live in their phone's browser, on any network. No app to install. No internet? Share over your Wi-Fi or hotspot instead. Only the host's phone controls the game.
 
 KEEP SCORE
 A live scoreboard tracks drinks, completed dares and passes for every player, plus all-time stats across every game night.
 
 PLAYS OFFLINE
-Everything works without an internet connection. When you're online, the app quietly downloads fresh cards.
+The game works without an internet connection. When you're online, the app quietly downloads fresh cards.
 
 • 2 to 16 players
 • No accounts, no sign-up
@@ -86,10 +86,11 @@ Advertising ID (Policy > App content > Advertising ID):
 
 Data safety form (matches privacy-policy.txt):
 • Data collected: App activity (app interactions), App info and performance (crash logs, diagnostics), Device or other IDs (Firebase installation ID, app instance ID, Advertising ID).
-• Purpose: Analytics, app functionality (content updates, notifications), and crash diagnostics.
+• Also collected, optional, only while the host shares a game online: Personal info > Name (player names) and App activity > Other user-generated content (the current card and scores). Purpose: App functionality. Deleted when sharing stops. Answer "No" to sharing: spectators only see it because the host chose to show them.
+• Purpose: Analytics, app functionality (content updates, notifications, online sharing), and crash diagnostics.
 • Data shared with third parties: No (Google Firebase acts as a service provider).
 • Encrypted in transit: Yes.
 • Users can request deletion: Yes, by email.
-• Player names and game stats stay on the device and are not collected.
+• Otherwise, player names and game stats stay on the device.
 
 Privacy policy URL: host privacy-policy.txt on a public web page (for example GitHub Pages or Google Sites) and paste that link into the Play Console.

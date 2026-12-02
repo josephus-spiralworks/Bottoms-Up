@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mainsystem.bottomsup.data.GameMode
 import com.mainsystem.bottomsup.game.GameState
+import com.mainsystem.bottomsup.game.ShareState
 import com.mainsystem.bottomsup.game.GameViewModel
 import com.mainsystem.bottomsup.game.Phase
 import kotlinx.coroutines.delay
@@ -113,6 +114,7 @@ fun GameScreen(vm: GameViewModel) {
                 onClose = { confirmEnd = true },
                 onUndo = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); vm.undo() },
                 onStats = { vm.refreshLifetime(); showStats = true },
+                sharing = vm.share is ShareState.Online || vm.share is ShareState.Local,
                 onShare = { vm.startSpectating(); showShare = true },
             )
             AnimatedContent(
@@ -148,15 +150,16 @@ fun GameScreen(vm: GameViewModel) {
     }
     if (showStats) GameStatsSheet(game, vm.lifetime, onDismiss = { showStats = false })
     if (showShare) SpectatorDialog(
-        url = vm.spectatorUrl,
-        onRetry = vm::startSpectating,
+        share = vm.share,
+        onUseLocal = vm::useLocalSharing,
+        onRetryOnline = vm::retryOnlineSharing,
         onStop = { vm.stopSpectating(); showShare = false },
         onDismiss = { showShare = false },
     )
 }
 
 @Composable
-private fun GameTopBar(game: GameState, undoEnabled: Boolean, onClose: () -> Unit, onUndo: () -> Unit, onStats: () -> Unit, onShare: () -> Unit) {
+private fun GameTopBar(game: GameState, undoEnabled: Boolean, onClose: () -> Unit, onUndo: () -> Unit, onStats: () -> Unit, sharing: Boolean, onShare: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "End game", tint = Color.White) }
         Column(Modifier.weight(1f)) {
@@ -167,7 +170,9 @@ private fun GameTopBar(game: GameState, undoEnabled: Boolean, onClose: () -> Uni
             Icon(Icons.AutoMirrored.Rounded.Undo, "Undo last action", tint = if (undoEnabled) Color.White else Color.White.copy(alpha = 0.25f))
         }
         IconButton(onClick = onStats) { Icon(Icons.Rounded.Leaderboard, "Scoreboard", tint = Color.White) }
-        IconButton(onClick = onShare) { Icon(Icons.Rounded.QrCode2, "Let others follow along", tint = Color.White) }
+        IconButton(onClick = onShare) {
+            Icon(Icons.Rounded.QrCode2, if (sharing) "Sharing live: show QR code" else "Let others follow along", tint = if (sharing) BU.Accent else Color.White)
+        }
     }
 }
 
